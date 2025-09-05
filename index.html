@@ -1,0 +1,138 @@
+<!DOCTYPE html>
+<html lang="ar">
+<head>
+<meta charset="UTF-8">
+<title>📋 التسجيل - La Gardenia</title>
+<style>
+body { font-family: Tahoma, sans-serif; background-color: #f5f5f5; margin:0; padding:0; text-align:center; }
+header { background-color:#2e7d32; padding:20px; }
+header img { max-width:180px; }
+h1 { color:#2e7d32; margin:20px 0; }
+form { background:#fff; max-width:400px; margin:20px auto; padding:20px; border-radius:12px; box-shadow:0 4px 12px rgba(0,0,0,0.1); text-align:right; direction:rtl; }
+label { display:block; margin:10px 0 5px; font-weight:bold; color:#333; }
+input, select { width:100%; padding:10px; margin-bottom:15px; border:1px solid #ccc; border-radius:8px; font-size:14px; }
+input[type="date"], input[type="time"] { direction:ltr; text-align:left; }
+button { background-color:#2e7d32; color:#fff; border:none; padding:12px; width:100%; border-radius:8px; font-size:16px; cursor:pointer; }
+button:hover { background-color:#1b5e20; }
+#otherService { display:none; }
+.contact { margin:20px 0; }
+.contact a { display:inline-block; margin:5px; padding:12px 20px; font-size:16px; color:#fff; background:#28a745; border-radius:8px; text-decoration:none; }
+.contact a:hover { background:#218838; }
+footer { background-color:#2e7d32; color:#fff; padding:15px; margin-top:20px; }
+</style>
+</head>
+<body>
+
+<header>
+<img src="https://i.postimg.cc/NFKHGJ4Q/Whats-App-Image-2025-09-05-at-2-58-28-PM.jpg" alt="شعار La Gardenia">
+</header>
+
+<h1>📋 التسجيل في La Gardenia</h1>
+
+<form id="regForm">
+<label for="name">الاسم الكامل</label>
+<input type="text" id="name" required>
+
+<label for="phone">رقم الهاتف</label>
+<input type="tel" id="phone" required placeholder="مثال: 599541999">
+
+<label for="service">اختر الخدمة</label>
+<select id="service" required>
+  <option value="تصوير عرسان">📸 تصوير عرسان</option>
+  <option value="تصوير خريجين">🎓 تصوير خريجين</option>
+  <option value="تصوير أطفال">👶 تصوير أطفال</option>
+  <option value="تصوير حديثي الولادة">🍼 تصوير حديثي الولادة</option>
+  <option value="أخرى">✏️ أخرى</option>
+</select>
+
+<div id="otherService">
+<label for="customService">اذكر الخدمة</label>
+<input type="text" id="customService" placeholder="اكتب هنا الخدمة المطلوبة">
+</div>
+
+<label for="date">تاريخ الحجز</label>
+<input type="date" id="date" required>
+
+<label for="time">وقت الحجز</label>
+<input type="time" id="time" required>
+
+<button type="submit">إرسال التسجيل</button>
+</form>
+
+<div class="contact">
+<a href="tel:+972599545199">📞 اتصل بنا</a>
+<a href="https://wa.me/972599545199">💬 واتساب</a>
+</div>
+
+<footer>
+<p>© 2025 La Gardenia | جميع الحقوق محفوظة</p>
+</footer>
+
+<script>
+const scriptURL ="https://script.google.com/macros/s/AKfycbxvx1pb6IydhdXwemqGJTdT06e_5gdyPEZvowSVF3osy_zc9Xv4MGsBeQt31_RVRkoRXA/exec"; // رابط Web App الخاص بك
+const form = document.getElementById("regForm");
+const serviceSelect = document.getElementById("service");
+const otherServiceDiv = document.getElementById("otherService");
+const customServiceInput = document.getElementById("customService");
+
+serviceSelect.addEventListener("change", ()=>{
+  if(serviceSelect.value==="أخرى"){
+    otherServiceDiv.style.display="block";
+    customServiceInput.required=true;
+  } else {
+    otherServiceDiv.style.display="none";
+    customServiceInput.required=false;
+  }
+});
+
+form.addEventListener("submit", e=>{
+  e.preventDefault();
+  let selectedService = serviceSelect.value==="أخرى"?customServiceInput.value.trim():serviceSelect.value;
+  const datetime = document.getElementById("date").value + " " + document.getElementById("time").value;
+
+  // معالجة رقم الهاتف لإضافة +972 مرة واحدة فقط
+  // رقم الهاتف كما هو في الخانة
+let phoneInput = document.getElementById("phone").value.trim();
+
+// رقم واتساب يضاف له +972 فقط
+let waPhone = phoneInput.replace(/^\+972/, '');
+if(waPhone.startsWith("0")) waPhone = waPhone.slice(1);
+waPhone = "+972" + waPhone;
+
+// إرسال البيانات إلى Web App بدون تغيير الرقم الأصلي
+fetch(scriptURL,{
+  method:"POST",
+  headers:{"Content-Type":"application/json"},
+  mode:'no-cors',
+  body:JSON.stringify({
+    name:document.getElementById("name").value,
+    phone: phoneInput,       // الرقم كما هو للخانة
+    service:selectedService,
+    datetime:datetime,
+    waLink: "https://wa.me/" + waPhone   // رابط واتساب مع +972
+  })
+})
+
+  fetch(scriptURL,{
+    method:"POST",
+    headers:{"Content-Type":"application/json"},
+    mode:'no-cors',
+    body:JSON.stringify({
+      name:document.getElementById("name").value,
+      phone:fullPhone,
+      service:selectedService,
+      datetime:datetime
+    })
+  }).then(()=>{
+    alert("✅ تم التسجيل بنجاح! سيتم تأكيد الحجز لاحقًا.");
+    form.reset();
+    otherServiceDiv.style.display="none";
+  }).catch(err=>{
+    alert("❌ فشل الاتصال بالسيرفر.");
+    console.error(err);
+  });
+});
+</script>
+
+</body>
+</html>
